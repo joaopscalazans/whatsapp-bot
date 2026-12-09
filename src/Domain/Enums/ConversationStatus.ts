@@ -1,0 +1,6 @@
+export enum ConversationStatus {
+    INICIADA = 'INICIADA',
+    EM_ANDAMENTO = 'EM_ANDAMENTO',
+    REDIRECIONADA = 'REDIRECIONADA',
+    CONCLUIDA = 'CONCLUIDA',
+}

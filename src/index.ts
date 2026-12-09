@@ -1,108 +1,55 @@
-import makeWASocket, {
-    DisconnectReason,
-    useMultiFileAuthState,
+import { HandleInactivity } from './Application/UseCases/HandleInactivity.js'
+import { ProcessMessage } from './Application/UseCases/ProcessMessage.js'
+import { StartConversation } from './Application/UseCases/StartConversation.js'
+import { InMemoryConversationRepository } from './Infra/Repositories/InMemoryConversationRepository.js'
+import { InMemoryMessageRepository } from './Infra/Repositories/InMemoryMessageRepository.js'
+import { WhatsAppClient } from './Infra/WhatsApp/WhatsAppClient.js'
+
+const INACTIVITY_CHECK_INTERVAL_MS = 30 * 1000
+
+async function bootstrap(): Promise<void> {
+
+    const conversationRepo = new InMemoryConversationRepository()
+    const messageRepo = new InMemoryMessageRepository()
+    const whatsAppClient = new WhatsAppClient('auth_info_baileys')
+
+    const startConversation = new StartConversation(conversationRepo)
+
+    const processMessage = new ProcessMessage(
+        startConversation,
+        conversationRepo,
+        messageRepo,
+        whatsAppClient
+    )
     
-} from '@whiskeysockets/baileys'
-import { createRequire } from 'node:module'
+    const handleInactivity = new HandleInactivity(
+        conversationRepo,
+        messageRepo,
+        whatsAppClient
+    )
 
-const require = createRequire(import.meta.url)
-
-const { sendButtons } = require('gifted-btns')
-import { Boom } from '@hapi/boom'
-import qrcode from 'qrcode-terminal'
-
-
-// ─── Conexão WhatsApp ──────────────────────────────────
-
-async function connectToWhatsApp() {
-
-    const { state } =
-        await useMultiFileAuthState('auth_info_baileys')
-
-    const sock = makeWASocket({
-        auth: state
+    whatsAppClient.onMessage(async (input) => {
+        await processMessage.execute(input)
     })
 
-    // ─── Eventos de conexão ────────────────────────────
+    await whatsAppClient.connect()
 
-    sock.ev.on('connection.update', (update) => {
-
-        const { connection, lastDisconnect, qr } = update
-
-        if (qr) {
-            qrcode.generate(qr, { small: true })
-        }
-
-        if (connection === 'close') {
-
-            const shouldReconnect =
-                (lastDisconnect?.error as Boom)?.output?.statusCode !== DisconnectReason.loggedOut
-
-            console.log(
-                'Conexão encerrada:',
-                lastDisconnect?.error,
-                'Reconectar:',
-                shouldReconnect
-            )
-
-            if (shouldReconnect) {
-                connectToWhatsApp()
-            }
-
-        } else if (connection === 'open') {
-
-            console.log('WhatsApp conectado!')
-
-        }
-    })
-
-    // ─── Recebimento de mensagens ──────────────────────
-
-  sock.ev.on('messages.upsert', async (event) => {
-
-    if (event.type !== 'notify') return
-
-    for (const m of event.messages) {
-        if (m.key.fromMe) continue
-
-        const jid = m.key.remoteJid
-        if (!jid) continue
-
-        // Captura resposta de botão
-        const selectId =
-            m.message?.templateButtonReplyMessage?.selectedId
-
-        const respostasAtendimento: Record<string, string> = {
-            fatura: 'Nenhuma fatura em aberto',
-            conexao: 'Estamos te direcionando para um atendente',
-            endereco: 'problema seu',
-            troca_plano: 'Você não tem dinheiro pra pagar o que tem agora e ainda quer trocar',
-            visita_tecnica: 'Indisponível no momento'
-        }
-
-        if (selectId) {
-            const resposta = respostasAtendimento[selectId]
-            if (resposta) {
-                await sock.sendMessage(jid, { text: resposta })
-            }
-            continue
-        }
-
-        // Aqui você pode tratar mensagens normais
-        await sendButtons(sock, jid, {
-            title: 'Atendimento',
-            text: 'Escolha uma opção abaixo:',
-            footer: 'Central de Atendimento',
-            buttons: [
-                { id: 'fatura', text: 'Segunda via de fatura' },
-                { id: 'conexao', text: 'Problemas de conexão' },
-                { id: 'endereco', text: 'Mudança de endereço' },
-                { id: 'troca_plano', text: 'Troca de plano' },
-                { id: 'visita_tecnica', text: 'Agendamento de visita técnica' }
-            ]
+    const inactivityTimer = setInterval(() => {
+        void handleInactivity.execute().catch((error) => {
+            console.error('Erro ao verificar inatividade:', error)
         })
+    }, INACTIVITY_CHECK_INTERVAL_MS)
+
+    const shutdown = (): void => {
+        clearInterval(inactivityTimer)
+        process.exit(0)
     }
-})
+
+    process.on('SIGINT', shutdown)
+    process.on('SIGTERM', shutdown)
 }
 
-connectToWhatsApp()
+void bootstrap().catch((error) => {
+    console.error('Erro ao inicializar aplicação:', error)
+    process.exit(1)
+})
