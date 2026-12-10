@@ -1,0 +1,36 @@
+{
+  "customers": [
+    {
+      "customerId": "CLI-001",
+      "name": "João Silva",
+      "cpf": "123.456.789-09",
+      "phone": "5547999999999",
+      "invoices": [
+        {
+          "number": "FAT-2026-001",
+          "value": 129.90,
+          "dueDate": "2026-12-15",
+          "status": "PENDENTE",
+          "paymentLink": "https://exemplo.com/faturas/FAT-2026-001"
+        },
+        {
+          "number": "FAT-2026-002",
+          "value": 129.90,
+          "dueDate": "2026-11-15",
+          "status": "PAGA",
+          "paymentLink": null
+        }
+      ],
+      "contract": {
+        "number": "CTR-2026-001",
+        "plan": "Fibra 500 Mega",
+        "downloadSpeed": "500 Mbps",
+        "uploadSpeed": "250 Mbps",
+        "monthlyValue": 129.90,
+        "billingDay": 15,
+        "loyaltyPeriod": "12 meses",
+        "status": "ATIVO"
+      }
+    }
+  ]
+}

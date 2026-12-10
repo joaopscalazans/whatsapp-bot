@@ -78,7 +78,8 @@ Application/
 │
 └── Interfaces/
     ├── IConversationRepository.ts
-    └── IMessageRepository.ts
+    ├── IMessageRepository.ts
+    └── IFaqRepository.ts
 ```
 
 A Application não deve conhecer detalhes de implementação do PostgreSQL ou do Baileys.
@@ -95,6 +96,7 @@ Essa camada concentra as integrações com tecnologias externas e os detalhes de
 - Configurar a conexão com PostgreSQL.
 - Implementar os repositórios definidos pela Application.
 - Realizar operações de persistência.
+- Consultar a FAQ estática por meio de `JsonFaqRepository`, sem alterar o arquivo.
 - Gerenciar a conexão e comunicação com o WhatsApp utilizando Baileys.
 - Implementar integrações com serviços externos.
 
@@ -103,17 +105,20 @@ Essa camada concentra as integrações com tecnologias externas e os detalhes de
 ```text
 Infra/
 ├── Database/
-│   └── connection.ts
+│   ├── connection.ts
+│   └── FAQ.json
 │
 ├── Repositories/
 │   ├── ConversationRepository.ts
-│   └── MessageRepository.ts
+│   ├── MessageRepository.ts
+│   └── JsonFaqRepository.ts
 │
 └── WhatsApp/
     └── WhatsAppClient.ts
 ```
 
 A implementação dos repositórios deve respeitar os contratos definidos pela Application.
+O `JsonFaqRepository` realiza somente consultas à FAQ, como a busca de faturas pendentes e de informações contratuais por CPF.
 
 ---
 
