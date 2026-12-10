@@ -265,6 +265,8 @@ Seu domínio mantém a independência em relação às implementações externas
 
 O schema tradicional do Prisma em `prisma/schema.prisma` define as tabelas de conversas e mensagens. As migrations ficam versionadas em `prisma/migrations`.
 
+Para executar a aplicação fora dos containers, preencha as variáveis listadas em `.env.example` conforme o seu ambiente e disponibilize-as ao processo; a aplicação não carrega esse arquivo automaticamente. O comando Docker Compose abaixo não depende do `.env.example`, pois define `DATABASE_URL` diretamente para o serviço da aplicação.
+
 Para iniciar a aplicação e o PostgreSQL em containers:
 
 ```bash
