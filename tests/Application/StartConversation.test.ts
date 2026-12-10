@@ -11,7 +11,7 @@ describe('StartConversation', () => {
 
         const conv = await useCase.execute('554799999999@s.whatsapp.net')
 
-        assert.equal(conv.status, ConversationStatus.INICIADA)
+        assert.equal(conv.status, ConversationStatus.STARTED)
         const stored = await repo.findById(conv.id)
         assert.equal(stored?.id, conv.id)
     })

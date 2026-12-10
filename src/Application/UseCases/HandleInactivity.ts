@@ -17,7 +17,8 @@ export interface InactivityReport {
 }
 
 /**
- * Verifica conversas ativas e aplica as regras de aviso (7 min) e encerramento (10 min) por inatividade.
+ * Verifica conversas ativas e aplica as regras de aviso (7 min) 
+ * e encerramento (10 min) por inatividade.
  */
 export class HandleInactivity {
     constructor(

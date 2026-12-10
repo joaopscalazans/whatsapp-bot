@@ -5,8 +5,8 @@ import {
     type ConversationContext,
 } from '../Types/ConversationContext.js'
 
-export const DEFAULT_INACTIVITY_WARNING_MS = 7 * 60 * 1000
-export const DEFAULT_INACTIVITY_CLOSE_MS = 10 * 60 * 1000
+export const DEFAULT_INACTIVITY_WARNING_MS = 7 * 60 * 1000 // 7 minutes
+export const DEFAULT_INACTIVITY_CLOSE_MS = 10 * 60 * 1000 // 10 minutes
 
 export interface ConversationProps {
     id: string
@@ -56,7 +56,7 @@ export class Conversation {
             id: randomUUID(),
             protocol,
             contactId,
-            status: ConversationStatus.INICIADA,
+            status: ConversationStatus.STARTED,
             startedAt: now,
             lastInteractionAt: now,
             context: createInitialContext(),
@@ -80,7 +80,7 @@ export class Conversation {
     }
 
     isActive(): boolean {
-        return this._status !== ConversationStatus.CONCLUIDA
+        return this._status !== ConversationStatus.COMPLETED
     }
 
     registerInteraction(at: Date = new Date()): void {
@@ -91,29 +91,29 @@ export class Conversation {
         this._lastInteractionAt = at
         this._context.inactivityWarningSent = false
 
-        if (this._status === ConversationStatus.INICIADA) {
-            this._status = ConversationStatus.EM_ANDAMENTO
+        if (this._status === ConversationStatus.STARTED) {
+            this._status = ConversationStatus.IN_PROGRESS
         }
     }
 
-    redirect(route?: string, at: Date = new Date()): void {
-        if (!this.isActive()) {
-            throw new Error('Não é possível redirecionar uma conversa concluída.')
-        }
-
-        this._status = ConversationStatus.REDIRECIONADA
-        this._lastInteractionAt = at
-        if (route !== undefined) {
-            this._context.route = route
-        }
-    }
+//    redirect(route?: string, at: Date = new Date()): void {
+//        if (!this.isActive()) {
+//            throw new Error('Não é possível redirecionar uma conversa concluída.')
+//       }
+//
+//       this._status = ConversationStatus.REDIRECTED
+//      this._lastInteractionAt = at
+//        if (route !== undefined) {
+//           this._context.route = route
+//        }
+//   }
 
     finish(at: Date = new Date()): void {
         if (!this.isActive()) {
             return
         }
 
-        this._status = ConversationStatus.CONCLUIDA
+        this._status = ConversationStatus.COMPLETED
         this._finishedAt = at
         this._context.awaitingResponse = false
     }

@@ -9,7 +9,8 @@ export interface ConversationWithMessages {
 }
 
 /**
- * Consulta uma conversa por ID ou contato ativo, retornando também seu histórico de mensagens.
+ * Consulta uma conversa por ID ou contato ativo, retornando também seu histórico 
+ * de mensagens.
  */
 export class GetConversation {
     constructor(

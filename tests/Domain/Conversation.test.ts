@@ -4,26 +4,26 @@ import { Conversation } from '../../src/Domain/Entities/Conversation.js'
 import { ConversationStatus } from '../../src/Domain/Enums/ConversationStatus.js'
 
 describe('Conversation', () => {
-    it('deve criar uma conversa com status INICIADA e protocolo único', () => {
+    it('deve criar uma conversa com status STARTED e protocolo único', () => {
         const now = new Date('2026-12-09T12:00:00.000Z')
         const c1 = Conversation.create('554799999999@s.whatsapp.net', now)
         const c2 = Conversation.create('554799999999@s.whatsapp.net', now)
 
-        assert.equal(c1.status, ConversationStatus.INICIADA)
+        assert.equal(c1.status, ConversationStatus.STARTED)
         assert.ok(c1.protocol.startsWith('PROTO-'))
         assert.notEqual(c1.protocol, c2.protocol)
         assert.notEqual(c1.id, c2.id)
         assert.equal(c1.isActive(), true)
     })
 
-    it('deve transicionar de INICIADA para EM_ANDAMENTO ao registrar interação', () => {
+    it('deve transicionar de STARTED para IN_PROGRESS ao registrar interação', () => {
         const t0 = new Date('2026-12-09T12:00:00.000Z')
         const t1 = new Date('2026-12-09T12:01:00.000Z')
         const conv = Conversation.create('contact-1', t0)
 
         conv.registerInteraction(t1)
 
-        assert.equal(conv.status, ConversationStatus.EM_ANDAMENTO)
+        assert.equal(conv.status, ConversationStatus.IN_PROGRESS)
         assert.equal(conv.lastInteractionAt.getTime(), t1.getTime())
     })
 
@@ -32,7 +32,7 @@ describe('Conversation', () => {
         const conv = Conversation.create('contact-1', t0)
         conv.finish(t0)
 
-        assert.equal(conv.status, ConversationStatus.CONCLUIDA)
+        assert.equal(conv.status, ConversationStatus.COMPLETED)
         assert.equal(conv.isActive(), false)
         assert.throws(() => conv.registerInteraction(new Date('2026-12-09T12:05:00.000Z')))
     })

@@ -6,15 +6,14 @@ import makeWASocket, {
     type proto,
     type WASocket,
 } from '@whiskeysockets/baileys'
+
 import qrcode from 'qrcode-terminal'
-import type {
-    InteractiveButtonsPayload,
-    IWhatsAppGateway,
-} from '../../Application/Interfaces/IWhatsAppGateway.js'
+import type { InteractiveButtonsPayload,IWhatsAppGateway } from '../../Application/Interfaces/IWhatsAppGateway.js'
 import type { ProcessMessageInput } from '../../Application/UseCases/ProcessMessage.js'
 import { MessageType } from '../../Domain/Enums/MessageType.js'
 
 const require = createRequire(import.meta.url)
+
 const { sendButtons } = require('gifted-btns') as {
     sendButtons: (
         sock: WASocket,
@@ -83,6 +82,7 @@ export class WhatsAppClient implements IWhatsAppGateway {
             }
 
             for (const m of event.messages) {
+                console.dir(m)
                 if (m.key.fromMe) continue
 
                 const jid = m.key.remoteJid

@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ConversationStatus {
+  STARTED
+  IN_PROGRESS
+  REDIRECTED
+  COMPLETED
+}
+
+enum MessageSender {
+  CLIENT
+  CHATBOT
+  ATTENDANT
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  AUDIO
+  OTHER
+}
+
+model Conversation {
+  id                String             @id @db.Uuid
+  protocol          String             @unique
+  contactId         String
+  status            ConversationStatus
+  startedAt         DateTime           @db.Timestamptz(3)
+  lastInteractionAt DateTime           @db.Timestamptz(3)
+  finishedAt        DateTime?          @db.Timestamptz(3)
+  context           Json               @db.JsonB
+  messages          Message[]
+
+  @@index([contactId, status])
+  @@index([status, lastInteractionAt])
+}
+
+model Message {
+  id             String      @id @db.Uuid
+  conversationId String      @db.Uuid
+  content        String      @db.Text
+  sender         MessageSender
+  type           MessageType
+  sentAt         DateTime    @db.Timestamptz(3)
+  externalId     String?
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, sentAt])
+}

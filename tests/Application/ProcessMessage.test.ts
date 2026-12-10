@@ -56,7 +56,7 @@ describe('ProcessMessage', () => {
             externalId: 'in-1',
         })
 
-        assert.equal(conv.status, ConversationStatus.EM_ANDAMENTO)
+        assert.equal(conv.status, ConversationStatus.IN_PROGRESS)
         assert.equal(gateway.sentButtons.length, 1)
         assert.deepEqual(gateway.sentButtons[0]?.payload, MAIN_MENU_PAYLOAD)
 
@@ -85,7 +85,7 @@ describe('ProcessMessage', () => {
         })
 
         assert.equal(gateway.sentTexts[0]?.text, BUTTON_RESPONSES.fatura)
-        assert.equal(convFatura.status, ConversationStatus.EM_ANDAMENTO)
+        assert.equal(convFatura.status, ConversationStatus.IN_PROGRESS)
 
         const convConexao = await useCase.execute({
             contactId: '554722222222@s.whatsapp.net',
@@ -95,6 +95,6 @@ describe('ProcessMessage', () => {
         })
 
         assert.equal(gateway.sentTexts[1]?.text, BUTTON_RESPONSES.conexao)
-        assert.equal(convConexao.status, ConversationStatus.REDIRECIONADA)
+        assert.equal(convConexao.status, ConversationStatus.REDIRECTED)
     })
 })

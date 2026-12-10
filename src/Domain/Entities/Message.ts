@@ -21,9 +21,7 @@ export interface CreateMessageInput {
     externalId?: string | undefined
 }
 
-/**
- * Representa uma mensagem individual pertencente a uma conversa.
- */
+
 export class Message {
     readonly id: string
     readonly conversationId: string

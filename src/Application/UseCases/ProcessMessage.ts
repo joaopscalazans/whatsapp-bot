@@ -85,9 +85,9 @@ export class ProcessMessage {
                     sentId
                 )
 
-                if (input.selectedButtonId === 'conexao') {
-                    conversation.redirect('atendente', now)
-                }
+ //               if (input.selectedButtonId === 'conexao') {
+ //                   conversation.redirect('atendente', now)
+ //               }
             }
 
             await this.conversationRepo.save(conversation)
@@ -98,7 +98,9 @@ export class ProcessMessage {
             input.contactId,
             MAIN_MENU_PAYLOAD
         )
+
         conversation.context.awaitingResponse = true
+        
         await this.saveChatbotMessage(
             conversation.id,
             MAIN_MENU_PAYLOAD.text,

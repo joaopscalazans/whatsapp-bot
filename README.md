@@ -54,10 +54,10 @@ Atributos:
 
 **Estados da conversa:**
 
-- `INICIADA`: atendimento recém-criado.
-- `EM_ANDAMENTO`: atendimento em execução.
-- `REDIRECIONADA`: atendimento encaminhado para outro fluxo ou responsável.
-- `CONCLUIDA`: atendimento encerrado.
+- `STARTED`: atendimento recém-criado.
+- `IN_PROGRESS`: atendimento em execução.
+- `REDIRECTED`: atendimento encaminhado para outro fluxo ou responsável.
+- `COMPLETED`: atendimento encerrado.
 
 ### Context
 
@@ -260,3 +260,23 @@ Entre os pontos de evolução estão:
 O SintonIA WhatsApp é responsável pela camada de comunicação e gerenciamento das conversas entre os clientes e a plataforma.
 
 Seu domínio mantém a independência em relação às implementações externas, permitindo que as regras de negócio e o ciclo de vida dos atendimentos sejam evoluídos sem depender diretamente dos contratos de comunicação com outros serviços.
+
+## 10. Desenvolvimento com PostgreSQL e Prisma
+
+O schema tradicional do Prisma em `prisma/schema.prisma` define as tabelas de conversas e mensagens. As migrations ficam versionadas em `prisma/migrations`.
+
+Para iniciar a aplicação e o PostgreSQL em containers:
+
+```bash
+docker compose up --build
+```
+
+O serviço da aplicação aguarda o healthcheck do banco, gera o cliente Prisma, aplica as migrations existentes e inicia `src/index.postgres.ts` em modo watch. Os dados do PostgreSQL e a autenticação do Baileys são mantidos em volumes nomeados. A entrada `src/index.ts` permanece inalterada.
+
+O PostgreSQL do Compose usa autenticação `trust` somente na rede interna de desenvolvimento e não publica sua porta no host. Não reutilize essa configuração em produção.
+
+Para criar uma migration durante o desenvolvimento, com `DATABASE_URL` apontando para um PostgreSQL acessível:
+
+```bash
+npm run db:migrate -- --name descricao_da_mudanca
+```

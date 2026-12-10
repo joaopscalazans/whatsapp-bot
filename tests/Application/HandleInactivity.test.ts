@@ -57,6 +57,6 @@ describe('HandleInactivity', () => {
         const reportClose = await useCase.execute(at10Min)
         assert.deepEqual(reportClose.closedIds, [conv.id])
         assert.equal(gateway.sentTexts[1]?.text, INACTIVITY_CLOSE_MESSAGE)
-        assert.equal(conv.status, ConversationStatus.CONCLUIDA)
+        assert.equal(conv.status, ConversationStatus.COMPLETED)
     })
 })
