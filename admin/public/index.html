@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fb">
+    <title>SintonIA · Administração do WhatsApp</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/admin.css">
+    <script src="/admin.js" type="module"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" aria-label="SintonIA"><img src="/mark.svg" width="32" height="32" alt=""><span>Sinton<span class="brand-accent">IA</span></span></div>
+        <span class="section-name">Administração</span>
+        <button class="subtle logout" type="button" id="logout" hidden>Sair</button>
+      </div>
+    </header>
+    <main>
+      <p id="initial-status" class="initial-status" role="status">Abrindo a administração…</p>
+      <section id="login-view" class="login-view" aria-labelledby="login-title" hidden>
+        <div class="login-card">
+          <div class="lock-tile" aria-hidden="true"><span class="lock"></span></div>
+          <h1 id="login-title">Acesso ao WhatsApp</h1>
+          <p class="intro">Entre com a senha administrativa para acompanhar os atendimentos e configurar o aparelho.</p>
+          <form id="login-form">
+            <label for="password">Senha administrativa</label>
+            <div class="password-field"><input id="password" type="password" autocomplete="current-password" required><button type="button" id="toggle-password" aria-pressed="false" aria-controls="password">Mostrar</button></div>
+            <p class="feedback" id="login-feedback" role="status"></p>
+            <button type="submit" id="login-submit" class="primary login-button">Entrar</button>
+          </form>
+        </div>
+      </section>
+      <section id="admin-view" aria-labelledby="page-title" hidden>
+        <div class="page-heading">
+          <h1 id="page-title" tabindex="-1">Administração do WhatsApp</h1>
+        </div>
+        <nav class="section-nav" aria-label="Áreas da administração">
+          <a id="nav-monitor" href="#geral" aria-current="page">Visão geral</a>
+          <a id="nav-conversations" href="#conversas">Conversas</a>
+          <a id="nav-nps" href="#nps">Pesquisa NPS</a>
+          <a id="nav-device" href="#aparelho">Aparelho e testes</a>
+          <a id="nav-config" href="#configuracoes">Configurações</a>
+        </nav>
+        <p id="admin-feedback" class="feedback" role="status"></p>
+        <section id="monitor-view" class="ops-area" aria-labelledby="monitor-title" hidden>
+          <div class="card-heading ops-heading"><div><h2 id="monitor-title">Visão geral da operação</h2><p id="monitor-at" class="hint"></p></div><button class="secondary" type="button" id="refresh-monitor">Atualizar</button></div>
+          <p class="feedback" role="status" id="monitor-feedback"></p>
+          <section class="card"><h3>Saúde dos serviços</h3><div id="service-health" class="health-grid"></div></section>
+          <section class="ops-block"><div class="card-heading"><h3>Protocolos por etapa</h3><button id="monitor-active" class="secondary" type="button">Ver chats ativos</button></div><div id="monitor-stages" class="stage-filters"></div></section>
+          <div class="workspace ops-workspace">
+            <section class="card"><h3>Processamento</h3><dl id="processing" class="facts"></dl></section>
+            <section class="card"><h3>Atividade recente</h3><ul id="monitor-activity" class="activity-list"></ul></section>
+          </div>
+        </section>
+        <section id="nps-view" class="ops-area" aria-labelledby="nps-title" hidden>
+          <div class="card-heading ops-heading"><div><h2 id="nps-title">Pesquisa NPS</h2><p id="nps-period" class="hint"></p></div><button class="secondary" type="button" id="refresh-nps">Atualizar</button></div>
+          <form id="nps-filters" class="card nps-filters">
+            <div><label for="nps-from">De</label><input type="date" id="nps-from" required></div>
+            <div><label for="nps-to">Até</label><input type="date" id="nps-to" required></div>
+            <label class="nps-check"><input type="checkbox" id="nps-unanswered"> Incluir pesquisas sem nota</label>
+            <div class="device-actions"><button class="primary" type="submit">Aplicar</button><a class="secondary button-link" id="nps-export" href="/admin/nps/export.csv" download>Exportar CSV</a></div>
+          </form>
+          <p class="feedback" role="status" id="nps-feedback"></p>
+          <div id="nps-score" class="nps-score" hidden>
+            <div class="nps-main"><span>NPS</span><strong id="nps-value">—</strong><small id="nps-zone"></small></div>
+            <dl id="nps-summary" class="facts nps-facts"></dl>
+          </div>
+          <div class="workspace ops-workspace">
+            <section class="card"><h3>Por desfecho do protocolo</h3><table class="nps-table" id="nps-reasons"><thead><tr><th scope="col">Encerrado por</th><th scope="col">Respostas</th><th scope="col">NPS</th><th scope="col">Média</th></tr></thead><tbody></tbody></table></section>
+            <section class="card"><h3>Situação das pesquisas</h3><dl id="nps-states" class="facts"></dl></section>
+          </div>
+          <section class="card"><div class="card-heading"><h3>Respostas</h3><p id="nps-page" class="hint"></p></div>
+            <div class="table-scroll"><table class="nps-table" id="nps-responses"><thead><tr><th scope="col">Data</th><th scope="col">Nota</th><th scope="col">Comentário</th><th scope="col">Encerrado por</th><th scope="col">Intenção</th><th scope="col">Protocolo</th></tr></thead><tbody></tbody></table></div>
+            <nav class="pagination" id="nps-pagination" aria-label="Paginação das respostas" hidden><button class="secondary" type="button" id="nps-previous">Anterior</button><button class="secondary" type="button" id="nps-next">Próxima</button></nav>
+          </section>
+        </section>
+        <section id="config-view" class="ops-area" aria-labelledby="config-title" hidden>
+          <div class="card-heading ops-heading"><h2 id="config-title">Configurações do atendimento</h2><button id="refresh-config" type="button" class="secondary">Atualizar</button></div>
+          <p class="feedback" id="config-feedback" role="status"></p>
+          <div class="workspace ops-workspace">
+            <form class="card" id="timing-form"><h3>Prazos do atendimento</h3>
+              <fieldset id="timing-controls" disabled>
+              <label for="message-debounce-seconds">Espera antes de enviar à IA (segundos)</label>
+              <input type="number" min="0" max="120" step="1" required id="message-debounce-seconds" aria-describedby="debounce-help">
+              <p class="hint" id="debounce-help">Cada mensagem do mesmo chat reinicia a espera. Ao terminar, o bot recebe as mensagens juntas. Use 0 para desativar a espera.</p>
+              <h4>Inatividade do cliente</h4><div class="timing-fields">
+                <div><label for="warning-minutes">Avisar após (minutos)</label><input type="number" min="1" max="10080" step="1" required id="warning-minutes" aria-describedby="timing-help"></div>
+                <div><label for="expiration-minutes">Encerrar após (minutos)</label><input type="number" min="1" max="10080" step="1" required id="expiration-minutes" aria-describedby="timing-help"></div>
+              </div><p class="hint" id="timing-help">Os dois prazos contam desde a resposta do bot que aguarda o cliente.</p>
+              <label for="survey-timeout-minutes">Expirar pesquisa NPS após (minutos)</label>
+              <input type="number" min="1" max="10080" step="1" required id="survey-timeout-minutes" aria-describedby="survey-timeout-help">
+              <p class="hint" id="survey-timeout-help">Cada pergunta enviada inicia um prazo de resposta. Ao expirar, a pesquisa termina em silêncio e preserva a nota recebida.</p>
+              <button class="primary send" type="submit" id="save-timing">Salvar prazos</button></fieldset>
+              <p class="feedback" id="timing-feedback" role="status" tabindex="-1"></p>
+            </form>
+            <form class="card" id="key-form"><h3>OpenRouter</h3><dl id="key-state" class="facts"></dl>
+              <fieldset id="key-controls" disabled><label for="provider-key">Nova chave de API</label>
+              <input id="provider-key" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none" maxlength="1024" required aria-describedby="key-help">
+              <p class="hint" id="key-help">A chave cadastrada é usada antes da chave de ambiente e fica oculta após salvar.</p>
+              <div class="device-actions key-actions"><button class="primary" type="submit" id="save-key">Salvar chave</button>
+              <button class="secondary" type="button" id="remove-key" hidden>Remover chave cadastrada</button></div></fieldset>
+              <div class="remove-confirm" id="confirm-key" hidden><p>Remover a chave cadastrada? A IA passará a usar a configuração do ambiente.</p>
+                <div class="device-actions"><button type="button" id="confirm-remove-key" class="secondary">Confirmar remoção</button><button type="button" id="cancel-remove-key" class="subtle">Cancelar</button></div>
+              </div><p class="feedback" id="key-feedback" role="status" tabindex="-1"></p>
+            </form>
+            <form class="card" id="attendant-form"><h3>Atendente do app</h3>
+              <p class="hint">Conta única usada no app sintonia-mobile. Salvar substitui a conta anterior e encerra as sessões abertas.</p>
+              <dl id="attendant-state" class="facts"></dl>
+              <fieldset id="attendant-controls" disabled>
+              <label for="attendant-email">E-mail de acesso</label>
+              <input id="attendant-email" type="email" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="254" required>
+              <label for="attendant-password">Senha (12 a 256 caracteres)</label>
+              <div class="password-field"><input id="attendant-password" type="text" autocomplete="new-password" spellcheck="false" autocapitalize="none" minlength="12" maxlength="256" required><button type="button" id="attendant-generate">Gerar</button></div>
+              <p class="hint">Anote a senha antes de salvar: ela não é exibida depois.</p>
+              <div class="device-actions key-actions"><button class="primary" type="submit" id="attendant-save">Salvar atendente</button>
+              <button class="secondary" type="button" id="attendant-remove" hidden>Remover</button></div></fieldset>
+              <p class="feedback" id="attendant-feedback" role="status" tabindex="-1"></p>
+            </form>
+          </div>
+        </section>
+        <section id="conversations-view" aria-label="Conversas do WhatsApp" hidden>
+          <div id="overview">
+            <div class="stage-filters" id="stage-filters" aria-label="Filtrar por etapa" role="group"></div>
+            <section class="card" aria-labelledby="list-heading">
+              <div class="card-heading">
+                <div><h2 id="list-heading">Todas as conversas</h2><p id="list-page" class="hint"></p></div>
+                <div class="list-tools">
+                  <button id="filter-active" type="button" class="secondary" aria-pressed="false">Ativos</button>
+                  <button id="filter-all" type="button" class="secondary" hidden>Ver todas</button>
+                  <button id="refresh-list" type="button" class="secondary">Atualizar</button>
+                </div>
+              </div>
+              <p id="list-feedback" class="feedback" role="status"></p>
+              <ul id="conversation-list" class="conversation-list" aria-label="Protocolos"></ul>
+              <nav id="pagination" class="pagination" aria-label="Paginação das conversas" hidden>
+                <button id="previous-page" type="button" class="secondary">Anterior</button>
+                <button id="next-page" type="button" class="secondary">Próxima</button>
+              </nav>
+            </section>
+          </div>
+          <section id="protocol" aria-labelledby="protocol-heading" hidden>
+            <div class="protocol-bar"><button class="back-link" id="return-list" type="button">← Voltar à lista</button>
+              <div class="list-tools"><button class="secondary" id="refresh-detail" type="button">Atualizar</button>
+                <button class="secondary close-chat" id="close-chat" type="button" aria-haspopup="dialog" hidden>Encerrar chat</button>
+                <button class="secondary close-chat" id="close-survey" type="button" aria-haspopup="dialog" hidden>Encerrar pesquisa</button></div></div>
+            <h2 id="protocol-heading" tabindex="-1">Detalhe do protocolo</h2>
+            <p id="protocol-id" class="protocol-id"></p>
+            <p id="detail-feedback" class="feedback" role="status"></p>
+            <p id="close-feedback" class="feedback" role="status" tabindex="-1"></p>
+            <dialog class="close-dialog" id="close-dialog" aria-labelledby="close-title" aria-describedby="close-description">
+              <h3 id="close-title">Encerrar este chat?</h3>
+              <p id="close-description">Protocolo <strong id="close-id"></strong>. <span id="close-consequence"></span></p>
+              <div class="device-actions"><button type="button" id="cancel-close" class="secondary" autofocus>Cancelar</button>
+                <button type="button" id="confirm-close" class="primary">Confirmar encerramento</button></div>
+            </dialog>
+            <div id="protocol-data" class="protocol-grid" hidden>
+              <div class="protocol-facts">
+                <section class="card"><h3>Atendimento</h3><dl id="operation-fields" class="facts"></dl></section>
+                <section class="card"><h3>Triagem</h3><p id="triage-empty" class="hint">Triagem ainda não registrada.</p><dl id="triage-fields" class="facts"></dl></section>
+                <section class="card"><h3>Pesquisa NPS</h3><p id="survey-empty" class="hint">Nenhuma pesquisa registrada.</p><dl id="survey-fields" class="facts"></dl></section>
+              </div>
+              <section class="card history-card"><h3>Histórico de mensagens</h3>
+                <button id="older-messages" type="button" class="secondary older-messages" hidden>Carregar mensagens anteriores</button>
+                <ol id="protocol-messages" class="protocol-messages"></ol>
+              </section>
+            </div>
+          </section>
+        </section>
+        <div class="workspace" id="device-view" hidden>
+          <section class="card device-card" aria-labelledby="device-title">
+            <div class="card-heading"><h2 id="device-title">Conexão do aparelho</h2><span id="state-badge" class="badge" data-state="connecting" role="status"><b aria-hidden="true"></b><span id="state-label">Consultando</span></span></div>
+            <div id="device-stage" class="device-stage">
+              <img id="qr-image" alt="Código QR para vincular o aparelho ao WhatsApp" width="248" height="248" hidden>
+              <div class="device-placeholder" id="device-placeholder" aria-hidden="true"><span class="phone-shape"><span class="phone-mark" id="phone-mark"></span></span></div>
+              <h3 id="device-heading">Consultando conexão</h3>
+              <p id="device-description">Aguarde o estado atual do gateway.</p>
+              <p id="account-info" class="account-info" hidden><span>Conta vinculada</span><strong id="account"></strong></p>
+            </div>
+            <div class="device-actions">
+              <button type="button" class="primary" id="reconnect" hidden>Conectar aparelho</button>
+              <button type="button" class="secondary" id="refresh-status">Atualizar status</button>
+            </div>
+            <p class="feedback" id="device-feedback" role="status"></p>
+          </section>
+          <section class="card test-card" aria-labelledby="test-title">
+            <h2 id="test-title">Envio de teste</h2>
+            <form id="test-form">
+              <label for="phone">Número de destino</label>
+              <div class="phone-field"><input id="phone" type="tel" inputmode="tel" autocomplete="off" maxlength="32" placeholder="55 11 99999 0000" aria-describedby="phone-help" required><button id="save-phone" type="button" class="secondary">Salvar padrão</button></div>
+              <p class="hint" id="phone-help">Inclua o código do país e o DDD.</p>
+              <p id="settings-feedback" class="feedback" role="status"></p>
+              <label for="message">Mensagem</label>
+              <textarea id="message" rows="4" maxlength="4000" placeholder="Escreva a mensagem que será enviada pelo WhatsApp." required></textarea>
+              <p class="hint" id="send-help">Conecte um aparelho para enviar.</p>
+              <button class="primary send" id="send" type="submit" aria-describedby="send-help" disabled>Enviar mensagem de teste</button>
+              <p class="feedback" id="send-feedback" role="status"></p>
+            </form>
+          </section>
+        </div>
+      </section>
+      <noscript><p>Ative o JavaScript para abrir a administração.</p></noscript>
+    </main>
+  </body>
+</html>

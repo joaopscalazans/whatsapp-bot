@@ -1,0 +1,6 @@
+**
+!package*.json
+!server.mjs
+!operations.mjs
+!public/
+!public/**

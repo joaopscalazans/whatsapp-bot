@@ -1,0 +1,5 @@
+**
+!gateway/
+!gateway/package.json
+!gateway/package-lock.json
+!gateway/*.mjs

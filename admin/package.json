@@ -1,0 +1,8 @@
+{
+  "name": "sintonia-whatsapp-admin",
+  "private": true,
+  "version": "1.0.0",
+  "engines": { "node": ">=24" },
+  "dependencies": { "qrcode": "1.5.4" },
+  "scripts": { "start": "node server.mjs", "test": "node --test test/*.test.mjs" }
+}
